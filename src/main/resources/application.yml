@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: events-demo
+  datasource:
+    # JDBC-драйвер ClickHouse ходит по HTTP — это порт 8123, а не 9000
+    url: jdbc:clickhouse://localhost:8123/default
+    username: default
+    # Без пароля пользователь default пускает только локальные подключения,
+    # а приложение подключается по сети — пароль задан в docker-compose.yml
+    password: clickhouse
+    driver-class-name: com.clickhouse.jdbc.ClickHouseDriver
+    hikari:
+      maximum-pool-size: 4
+
+server:
+  port: 8080

@@ -1,0 +1,27 @@
+# ClickHouse для демо: одна команда — docker compose up -d
+# Таблица user_events и миллион событий создадутся при первом старте
+# скриптом init/01-init.sql (тот же SQL, что выполняется руками на лекции).
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.11
+    container_name: events-demo-clickhouse
+    environment:
+      # Без пароля пользователь default пускает только локальные подключения,
+      # а приложение подключается по сети — поэтому пароль задаём.
+      CLICKHOUSE_PASSWORD: clickhouse
+      # Часовой пояс сервера: без него контейнер живёт по UTC,
+      # и отчёт «по часам» показывает время на несколько часов раньше.
+      TZ: Asia/Yekaterinburg
+    ports:
+      - "8123:8123"   # HTTP: JDBC-драйвер и curl
+      - "9000:9000"   # нативный протокол: clickhouse-client
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    volumes:
+      - ch-data:/var/lib/clickhouse/
+      - ./init:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  ch-data:
